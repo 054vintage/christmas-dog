@@ -9,7 +9,7 @@ export default async function handler(req, res) {
      }
 
      try {
-       const model = "gemini-3.1-flash-image";
+       const model = "gemini-2.0-flash-exp-image-generation";
        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
        const response = await fetch(apiUrl, {
