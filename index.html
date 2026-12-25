@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>크리스마스 강아지 AI 스튜디오</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1f1414 0%, #0d0a0a 60%, #080707 100%);
+      color: #f5f5f4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(28, 22, 22, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .snow-dot {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 0;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin { animation: spin 1s linear infinite; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen relative overflow-x-hidden pb-16">
+
+  <!-- 은은한 눈 내리는 배경 효과 -->
+  <div id="snowContainer"></div>
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 bg-[#0d0a0a]/85 backdrop-blur-md border-b border-red-950/50 px-4 py-3.5">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-emerald-700 flex items-center justify-center text-lg shadow-lg shadow-red-900/30">
+          🎄
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-none">X-MAS PET STUDIO</h1>
+          <p class="text-[11px] text-amber-300/90 mt-0.5 font-medium">우리 강아지 크리스마스 화보 만들기</p>
+        </div>
+      </div>
+      <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-300">
+        AI 변형
+      </span>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="relative z-10 max-w-md mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 1. 강아지 사진 업로드 -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <span>🐶</span> 1. 강아지 사진 업로드
+        </h2>
+        <button id="clearPhotoBtn" class="hidden text-[11px] text-stone-400 hover:text-red-400 transition-colors">
+          사진 변경
+        </button>
+      </div>
+
+      <div id="uploadArea" class="relative w-full h-56 rounded-2xl border-2 border-dashed border-stone-600/80 hover:border-amber-400 bg-stone-900/50 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all overflow-hidden">
+        <div id="uploadPlaceholder" class="flex flex-col items-center gap-2 text-center px-4">
+          <div class="w-14 h-14 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center text-2xl">
+            📸
+          </div>
+          <p class="text-sm font-bold text-white">여기를 눌러 강아지 사진을 올려주세요</p>
+          <p class="text-[11px] text-stone-400">얼굴과 털 색깔은 그대로 유지하면서 크리스마스 화보로 변신합니다</p>
+        </div>
+        <img id="previewImage" src="" alt="업로드된 강아지" class="hidden w-full h-full object-contain bg-black/40" />
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+    </section>
+
+    <!-- 2. 크리스마스 스타일 선택 -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+        <span>✨</span> 2. 크리스마스 테마 선택
+      </h2>
+
+      <div id="styleGrid" class="grid grid-cols-2 gap-2.5">
+        <!-- 카드 1: 따뜻한 벽난로 & 니트 카드형 -->
+        <button data-style="fireplace_card" class="style-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all active:scale-[0.98]">
+          <div class="text-xl mb-1">🔥</div>
+          <div class="text-xs font-extrabold text-white">벽난로 & 노르딕 니트</div>
+          <p class="text-[10px] text-stone-300 mt-0.5 leading-snug">트리·벽난로 조명 + 초록 목도리 + 캘리그라피 카드</p>
+        </button>
+
+        <!-- 카드 2: 눈밭 하트 리스 항공샷 -->
+        <button data-style="snow_heart" class="style-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/60 hover:border-stone-500 transition-all active:scale-[0.98]">
+          <div class="text-xl mb-1">❄️</div>
+          <div class="text-xs font-extrabold text-white">눈밭 하트 리스</div>
+          <p class="text-[10px] text-stone-400 mt-0.5 leading-snug">빨간 눈꽃 니트·산타 모자 + 눈사람 + 하트 리스 항공샷</p>
+        </button>
+
+        <!-- 카드 3: 산타 코스튬 스튜디오 -->
+        <button data-style="santa_studio" class="style-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/60 hover:border-stone-500 transition-all active:scale-[0.98]">
+          <div class="text-xl mb-1">🎅</div>
+          <div class="text-xs font-extrabold text-white">클래식 산타 화보</div>
+          <p class="text-[10px] text-stone-400 mt-0.5 leading-snug">산타 모자·빨간 벨벳 망토 + 선물 상자 가득</p>
+        </button>
+
+        <!-- 카드 4: 루돌프 눈꽃 숲 -->
+        <button data-style="rudolph_forest" class="style-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/60 hover:border-stone-500 transition-all active:scale-[0.98]">
+          <div class="text-xl mb-1">🦌</div>
+          <div class="text-xs font-extrabold text-white">루돌프 겨울 숲</div>
+          <p class="text-[10px] text-stone-400 mt-0.5 leading-snug">귀여운 루돌프 뿔 머리띠 + 은은한 눈 내리는 밤</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 카드 문구 옵션 (선택) -->
+    <section class="glass-card rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <span>💌</span> 3. 사진에 넣을 문구 (선택)
+        </h2>
+        <label class="flex items-center gap-1.5 text-[11px] text-stone-300 cursor-pointer">
+          <input id="includeTextToggle" type="checkbox" checked class="accent-amber-400 w-3.5 h-3.5" />
+          문구 포함하기
+        </label>
+      </div>
+      <div id="textInputWrapper" class="space-y-2">
+        <input id="titleText" type="text" value="Merry Christmas!" placeholder="예: Merry Christmas!" class="w-full px-3 py-2 rounded-xl bg-stone-950/80 border border-stone-700 text-xs text-white focus:outline-none focus:border-amber-400" />
+        <input id="subText" type="text" value="행복과 사랑이 가득한 성탄절 보내세요 ♡" placeholder="예: 행복한 성탄절 보내세요" class="w-full px-3 py-2 rounded-xl bg-stone-950/80 border border-stone-700 text-xs text-white focus:outline-none focus:border-amber-400" />
+      </div>
+    </section>
+
+    <!-- 에러 메시지 박스 -->
+    <div id="errorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 text-xs leading-relaxed"></div>
+
+    <!-- 생성 버튼 -->
+    <button id="generateBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:brightness-110 disabled:opacity-50 text-white font-extrabold text-sm shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+      <span id="generateBtnText">🎄 크리스마스 화보 생성하기</span>
+    </button>
+
+    <!-- 4. 결과 화면 -->
+    <section id="resultSection" class="hidden glass-card rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+          <span>🎁</span> 완성된 크리스마스 화보
+        </h2>
+        <span id="resultBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">완료</span>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden border border-stone-700 bg-black/50">
+        <img id="resultImage" src="" alt="크리스마스 강아지 결과" class="w-full h-auto object-contain" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="downloadBtn" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+          ⬇️ 이미지 저장
+        </button>
+        <button id="retryBtn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+          🔄 다시 생성
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // API 설정 (Canvas 환경에서 자동으로 키를 주입합니다)
+    const apiKey = "";
+    const IMAGE_MODEL = "gemini-3.1-flash-image";
+
+    let uploadedBase64 = null;
+    let uploadedMimeType = "image/jpeg";
+    let selectedStyle = "fireplace_card";
+    let lastResultUrl = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    // 눈 내리는 배경 생성
+    const snowContainer = $("snowContainer");
+    for (let i = 0; i < 20; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snow-dot";
+      flake.textContent = "❄";
+      flake.style.left = `${Math.random() * 100}vw`;
+      flake.style.fontSize = `${8 + Math.random() * 12}px`;
+      flake.style.animationDuration = `${6 + Math.random() * 8}s`;
+      flake.style.animationDelay = `${Math.random() * 5}s`;
+      snowContainer.appendChild(flake);
+    }
+
+    // 스타일별 프롬프트 템플릿
+    const STYLE_PROMPTS = {
+      fireplace_card: (withText, title, sub) => `
+Keep the EXACT same dog from the input photo (exact same face, breed, fur color, markings, ears, eyes, and happy expression).
+Dress the dog in a cozy cream-white Nordic knit Christmas sweater with red and dark green reindeer/snowflake patterns and a chunky dark forest green knit scarf with white pompoms and a snowflake emblem.
+Place the dog sitting on a fluffy white faux-fur rug in a warm, cozy living room decorated for Christmas: a glowing Christmas tree with golden bokeh lights and red/gold ornaments, a vintage candle lantern, a small wooden reindeer figurine with a plaid scarf, wrapped red and gold gift boxes, pine cones, and a warm glowing fireplace in the soft-focus background.
+Warm golden cinematic lighting, ultra-realistic professional pet holiday photography.
+${withText ? `Add elegant glowing golden handwritten script text "${title}" with a tiny red Santa hat resting on the letter M and cute white snowflakes in the upper right area, and clean white Korean handwritten-style text "${sub}" right underneath it.` : "Do not include any text or watermark."}`.trim(),
+
+      snow_heart: (withText, title, sub) => `
+Keep the EXACT same dog from the input photo (exact same face, breed, fur color, markings, ears, eyes, and joyful smiling expression).
+Use a cute top-down high-angle shot of the dog sitting in fresh fluffy white snow.
+Dress the dog in a red-and-white Nordic snowflake knit sweater, a cozy cream fleece scarf, and a cute red sparkly Santa hat with white fur trim.
+Surround the dog with a delicate heart-shaped evergreen pine wreath decorated with tiny warm glowing fairy lights, red berries, pine cones, and a red velvet bow at the bottom. Add a cute small plush snowman wearing a red scarf next to the dog, a small gold wrapped gift box on the right, and adorable tiny dog paw prints in the snow. Soft winter daylight, snowy pine branch gently framing the top-left corner, ultra-realistic holiday photography.
+${withText ? `Add subtle, warm, clean text "${title}" and "${sub}" at the top in the open snow area.` : "Do not include any text or watermark."}`.trim(),
+
+      santa_studio: (withText, title, sub) => `
+Keep the EXACT same dog from the input photo (exact same face, breed, fur color, markings, ears, and expression).
+Dress the dog in a classic plush red velvet Santa Claus hat and a red velvet cape with white fluffy trim.
+Place the dog in a cozy Christmas photo studio filled with wrapped holiday gift boxes, twinkling warm fairy lights, golden bokeh, and a decorated Christmas tree softly blurred in the background. Ultra-realistic professional pet studio portrait.
+${withText ? `Add elegant festive text "${title}" and "${sub}" cleanly at the top.` : "Do not include any text or watermark."}`.trim(),
+
+      rudolph_forest: (withText, title, sub) => `
+Keep the EXACT same dog from the input photo (exact same face, breed, fur color, markings, ears, and expression).
+Put a cute soft plush Rudolph reindeer antler headband on the dog's head and a cozy plaid red knit scarf around its neck.
+Place the dog in a magical snowy evergreen pine forest at dusk with gentle falling snowflakes and warm golden glowing string lights draped on the trees. Cinematic winter holiday photography, crisp fur texture, soft bokeh.
+${withText ? `Add delicate glowing text "${title}" and "${sub}" cleanly in the upper area.` : "Do not include any text or watermark."}`.trim()
+    };
+
+    // 에러 표시
+    const showError = (msg) => {
+      const box = $("errorBox");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    };
+
+    // 파일 업로드 이벤트
+    $("uploadArea").addEventListener("click", () => $("fileInput").click());
+    $("clearPhotoBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("fileInput").click();
+    });
+
+    $("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedMimeType = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result;
+        uploadedBase64 = result.split(",")[1];
+        $("previewImage").src = result;
+        $("previewImage").classList.remove("hidden");
+        $("uploadPlaceholder").classList.add("hidden");
+        $("clearPhotoBtn").classList.remove("hidden");
+        showError("");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 스타일 선택 버튼 이벤트
+    document.querySelectorAll(".style-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStyle = btn.dataset.style;
+        document.querySelectorAll(".style-btn").forEach((b) => {
+          b.className = "style-btn text-left p-3 rounded-xl border border-stone-700 bg-stone-900/60 hover:border-stone-500 transition-all active:scale-[0.98]";
+        });
+        btn.className = "style-btn text-left p-3 rounded-xl border-2 border-amber-400 bg-amber-500/15 transition-all active:scale-[0.98]";
+      });
+    });
+
+    // 문구 포함 토글
+    $("includeTextToggle").addEventListener("change", (e) => {
+      $("textInputWrapper").classList.toggle("hidden", !e.target.checked);
+    });
+
+    // Exponential Backoff Fetch
+    const fetchWithRetry = async (url, options, retries = 2, delay = 1200) => {
+      try {
+        const res = await fetch(url, options);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+        return data;
+      } catch (err) {
+        if (retries > 0) {
+          await new Promise((r) => setTimeout(r, delay));
+          return fetchWithRetry(url, options, retries - 1, delay * 2);
+        }
+        throw err;
+      }
+    };
+
+    // 이미지 생성 함수
+    const generateChristmasImage = async () => {
+      if (!uploadedBase64) {
+        showError("먼저 강아지 사진을 업로드해주세요! 🐶");
+        return;
+      }
+
+      showError("");
+      $("generateBtn").disabled = true;
+      $("generateBtnText").innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg> 크리스마스 마법 부리는 중...`;
+
+      try {
+        const withText = $("includeTextToggle").checked;
+        const title = $("titleText").value.trim() || "Merry Christmas!";
+        const sub = $("subText").value.trim() || "행복과 사랑이 가득한 성탄절 보내세요 ♡";
+        const promptText = STYLE_PROMPTS[selectedStyle](withText, title, sub);
+
+        const payload = {
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: promptText },
+                {
+                  inlineData: {
+                    mimeType: uploadedMimeType,
+                    data: uploadedBase64
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseModalities: ["IMAGE"]
+          }
+        };
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`;
+        const result = await fetchWithRetry(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+        if (!part || !part.inlineData?.data) {
+          throw new Error("이미지가 생성되지 않았습니다. 다른 사진이나 테마로 다시 시도해주세요.");
+        }
+
+        lastResultUrl = `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
+        $("resultImage").src = lastResultUrl;
+        $("resultSection").classList.remove("hidden");
+        $("resultSection").scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (err) {
+        console.error(err);
+        showError(`오류가 발생했습니다: ${err.message}`);
+      } finally {
+        $("generateBtn").disabled = false;
+        $("generateBtnText").textContent = "🎄 크리스마스 화보 생성하기";
+      }
+    };
+
+    $("generateBtn").addEventListener("click", generateChristmasImage);
+    $("retryBtn").addEventListener("click", generateChristmasImage);
+
+    // 이미지 저장(다운로드)
+    $("downloadBtn").addEventListener("click", () => {
+      if (!lastResultUrl) return;
+      const a = document.createElement("a");
+      a.href = lastResultUrl;
+      a.download = `christmas_dog_${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  </script>
+</body>
+</html>
